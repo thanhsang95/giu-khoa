@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Xem nhanh một GLB để so sánh khi nén: tools/viewer.html?m=assets/polyhaven/glb/x.glb&d=8 -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#9CC3E4}canvas{display:block}</style>
+<script>addEventListener("unhandledrejection",e=>{document.title="error "+e.reason});addEventListener("error",e=>{document.title="error "+e.message})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+const q = new URLSearchParams(location.search);
+const r = new T.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = T.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const s = new T.Scene(), c = new T.PerspectiveCamera(40, innerWidth / innerHeight, .05, 500);
+s.add(new T.DirectionalLight(0xffffff, 2).translateX(3).translateY(5).translateZ(4));
+const hdr = await new RGBELoader().loadAsync("../assets/polyhaven/hdri/kloofendal_48d_partly_cloudy_puresky.hdr");
+hdr.mapping = T.EquirectangularReflectionMapping; s.environment = hdr; s.background = hdr;
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../" + q.get("m"));
+s.add(g.scene); const b = new T.Box3().setFromObject(g.scene), ctr = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3()).length();
+const d = sz * (+q.get("d") || 1.1); c.position.set(ctr.x + d * .7, ctr.y + d * .35, ctr.z + d * .7); c.lookAt(ctr);
+r.render(s, c); document.title = "ready";
+
+</script></body></html>

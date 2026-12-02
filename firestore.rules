@@ -1,0 +1,59 @@
+rules_version = '2';
+// Luật Firestore cho Giữ Khoá. Triển khai: firebase deploy --only firestore:rules
+// Mỗi người chơi (đăng nhập ẩn danh) chỉ ghi được tài liệu mang uid của mình.
+// Điểm do client tự báo, đủ cho lớp học; không dùng cho giải đấu có thưởng.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authed() { return request.auth != null; }
+    function own(uid) { return authed() && request.auth.uid == uid; }
+    function d() { return request.resource.data; }
+    function num(v) { return v is int || v is float; }
+    function shortStr(v, n) { return v is string && v.size() <= n; }
+
+    match /characters/{uid} {
+      allow read: if authed();
+      allow delete: if own(uid);
+      allow create, update: if own(uid)
+        && d().keys().hasOnly(['v', 'name', 'look', 'createdAt'])
+        && shortStr(d().name, 40) && d().name.size() > 0
+        && d().look is map && d().look.keys().hasOnly(['color', 'hat'])
+        && d().look.color is int && d().look.color >= 0 && d().look.color < 8
+        && d().look.hat is int && d().look.hat >= 0 && d().look.hat < 3
+        && num(d().createdAt);
+    }
+
+    match /lobby/{uid} {
+      allow read: if authed();
+      allow delete: if own(uid);
+      allow create, update: if own(uid)
+        && d().keys().hasOnly(['raidId', 'ready', 'at'])
+        && shortStr(d().raidId, 40) && d().ready is bool && num(d().at);
+    }
+
+    match /raidScores/{uid} {
+      allow read: if authed();
+      allow delete: if own(uid);
+      allow create, update: if own(uid)
+        && d().keys().hasOnly(['raidId', 'dmg', 'tdmg', 'hits', 'good', 'part', 'bad', 'kills', 'deaths', 'miss', 'at', 'score'])
+        && shortStr(d().raidId, 40) && d().miss is map && d().miss.size() <= 16
+        && num(d().dmg) && num(d().tdmg) && num(d().hits) && num(d().good) && num(d().part) && num(d().bad)
+        && num(d().kills) && num(d().deaths) && num(d().at) && num(d().score);
+    }
+
+    // Chỉ có một phòng chung: raid/current.
+    match /raid/{id} {
+      allow read: if authed();
+      allow create, update: if authed() && id == 'current'
+        && d().keys().hasOnly(['id', 'state', 'hostId', 'createdAt', 'startAt', 'endAt'])
+        && shortStr(d().id, 40) && d().state in ['lobby', 'live']
+        && (!('hostId' in d()) || shortStr(d().hostId, 128))
+        && num(d().createdAt)
+        && (!('startAt' in d()) || num(d().startAt)) && (!('endAt' in d()) || num(d().endAt));
+    }
+
+    // Dùng một lần lúc vào game để đo lệch đồng hồ với máy chủ.
+    match /_clock/{uid} {
+      allow read, write: if own(uid);
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "giu-khoa",
+  "private": true,
+  "type": "module",
+  "description": "Giữ Khoá – game 3D luyện giữ secret khi dùng Claude Code",
+  "scripts": {
+    "fetch-assets": "node tools/fetch-polyhaven.mjs",
+    "optimize": "node tools/optimize.mjs",
+    "serve": "npx -y serve -l 5173 .",
+    "shot": "node tools/shot.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.1.1",
+    "playwright": "^1.49.0"
+  }
+}

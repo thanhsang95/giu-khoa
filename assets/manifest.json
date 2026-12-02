@@ -1,0 +1,226 @@
+{
+  "_huong_dan": "Thả GLB vào assets/characters/<slot>.glb là game tự dùng. height = chiều cao (mét) sau khi tự co giãn (fit \"max\": tính theo cạnh dài nhất, hợp với chim dang cánh); rotY = xoay thêm (radian) nếu model quay lưng; fly = độ cao bay; clips = từ khoá tìm trong tên clip (không phân biệt hoa thường); tint = nhuộm màu giáp người chơi chọn vào các material (\"all\" hoặc danh sách tên). gait = dáng đi: biped | serpent | flyer | quadruped; stride = tốc độ bước tự nhiên (m/s) của clip đi; flap = vỗ cánh bằng shader cho model tĩnh; bones = regex tên xương đầu/đuôi/ngực để chồng chuyển động; attackDur = thời lượng đòn tấn công (s); pivotZ = điểm xoay khi chồm (tỉ lệ chiều cao, âm = phía sau). dropTracks = regex tên track animation cần bỏ (xương bị rig tự động gán sai).",
+  "guardians": {
+    "0": {
+      "slot": "guardian_knight",
+      "height": 1.8,
+      "rotY": -1.5708,
+      "clips": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "cast": "cast",
+        "hit": "hit",
+        "death": "death"
+      },
+      "placeholder": {
+        "file": "assets/vendor/Soldier.glb",
+        "rotY": 3.14159,
+        "tint": {
+          "materials": [
+            "VanguardBodyMat"
+          ],
+          "amount": 0.6
+        }
+      }
+    },
+    "1": {
+      "slot": "guardian_ranger",
+      "height": 1.75,
+      "rotY": 0,
+      "clips": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "cast": "cast",
+        "hit": "hit",
+        "death": "death"
+      },
+      "tint": {
+        "materials": "all",
+        "amount": 0.25
+      },
+      "placeholder": {
+        "file": "assets/vendor/Soldier.glb",
+        "rotY": 3.14159,
+        "tint": {
+          "materials": [
+            "VanguardBodyMat"
+          ],
+          "amount": 0.6
+        }
+      }
+    },
+    "2": {
+      "slot": "guardian_mage",
+      "height": 1.8,
+      "rotY": 0,
+      "clips": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "cast": "cast",
+        "hit": "hit",
+        "death": "death"
+      },
+      "tint": {
+        "materials": "all",
+        "amount": 0.25
+      },
+      "placeholder": {
+        "file": "assets/vendor/Soldier.glb",
+        "rotY": 3.14159,
+        "tint": {
+          "materials": [
+            "VanguardBodyMat"
+          ],
+          "amount": 0.6
+        }
+      }
+    }
+  },
+  "monsters": {
+    "reader": {
+      "slot": "mon_reader",
+      "height": 1.6,
+      "rotY": 0,
+      "clips": {
+        "idle": "idle",
+        "move": "walk|move|crawl",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "gait": "biped",
+      "stride": 0.7
+    },
+    "shell": {
+      "slot": "mon_shell",
+      "height": 0.9,
+      "rotY": -1.5708,
+      "clips": {
+        "idle": "idle",
+        "move": "slither|move|walk|crawl",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "gait": "serpent",
+      "stride": 0.6
+    },
+    "crow": {
+      "slot": "mon_crow",
+      "height": 1.4,
+      "rotY": -1.5708,
+      "fly": 1.6,
+      "clips": {
+        "idle": "fly|idle",
+        "move": "fly|move",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "fit": "max",
+      "gait": "flyer",
+      "flap": true
+    },
+    "paste": {
+      "slot": "mon_paste",
+      "height": 1.9,
+      "rotY": 0,
+      "fly": 0.3,
+      "clips": {
+        "idle": "idle|float",
+        "move": "float|move|fly",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      }
+    },
+    "hard": {
+      "slot": "mon_hard",
+      "height": 1,
+      "rotY": 0,
+      "clips": {
+        "idle": "idle",
+        "move": "walk|move|crawl",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "gait": "biped"
+    },
+    "commit": {
+      "slot": "mon_commit",
+      "height": 1.2,
+      "rotY": 0,
+      "clips": {
+        "idle": "idle",
+        "move": "walk|move|crawl",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "gait": "biped"
+    },
+    "leak": {
+      "slot": "mon_leak",
+      "height": 2,
+      "rotY": 0,
+      "fly": 0.3,
+      "clips": {
+        "idle": "idle|float",
+        "move": "float|move|fly",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      }
+    },
+    "moth": {
+      "slot": "mon_moth",
+      "height": 1.6,
+      "rotY": 0,
+      "fly": 1.5,
+      "clips": {
+        "idle": "fly|idle",
+        "move": "fly|move",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death"
+      },
+      "placeholder": {
+        "file": "assets/vendor/Stork.glb",
+        "height": 1.5,
+        "rotY": 0,
+        "tint": {
+          "materials": "all",
+          "color": "#6b5a3c",
+          "amount": 1
+        }
+      },
+      "fit": "max"
+    }
+  },
+  "boss": {
+    "slot": "boss_dragon",
+    "height": 6.5,
+    "rotY": -1.5708,
+    "clips": {
+      "idle": "idle",
+      "move": "walk|move",
+      "attack": "attack|breath",
+      "hit": "hit",
+      "death": "death"
+    },
+    "gait": "quadruped",
+    "stride": 0.85,
+    "attackDur": 1.9,
+    "pivotZ": -0.25,
+    "bones": {
+      "head": "^tripoHead_0$",
+      "tail": "^tripoTail_[0-3]$",
+      "spine": "^tripoSpine_1$"
+    },
+    "dropTracks": "1_Right_Limb"
+  }
+}

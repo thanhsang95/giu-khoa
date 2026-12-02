@@ -1,0 +1,6 @@
+node_modules/
+tmp/
+# gltf gốc từ Poly Haven (~375MB); game chỉ dùng bản nén trong assets/polyhaven/glb
+assets/polyhaven/models/
+.firebase/
+*.log
