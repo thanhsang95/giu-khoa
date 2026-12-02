@@ -476,7 +476,7 @@ if(Q_AUTO&&QUALITY!=="light")setTimeout(()=>{let n=0;const t0=performance.now();
   if(!me()&&tries<2){sessionStorage.setItem("giu-khoa-auto-reload",String(tries+1));location.reload()}
   else toast("Máy đang chạy chậm ("+Math.round(fps)+" khung hình/giây). Lần mở sau sẽ dùng đồ hoạ "+Q_NAME[next]+"; chọn mục Đồ hoạ để đổi ngay.")};requestAnimationFrame(f)},2500);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{loadingEl.classList.add("done");setTimeout(()=>{loadingEl.remove();if(window.__gk)document.title="ready"},700)}));
-if(new URLSearchParams(location.search).has("debug"))window.__gk={player:()=>player,S,P,cam,act,startRun,W,camera,scene,renderer,T,me,spawnMonster,spawnBoss,keys};
+if(new URLSearchParams(location.search).has("debug"))window.__gk={db:()=>DB,player:()=>player,S,P,cam,act,startRun,W,camera,scene,renderer,T,me,spawnMonster,spawnBoss,keys};
 function goSolo(){S.real.available=false;S.mode="demo";try{const v=normChar(JSON.parse(localStorage.getItem(LOCAL_KEY)||"null"));if(v)S.demo.chars[S.demo.meId]=v}catch(_){}refresh()}
 (async function boot(){
   let net=null;try{net=await connect()}catch(e){console.warn("Không kết nối được máy chủ:",e)}
