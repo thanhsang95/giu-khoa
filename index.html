@@ -333,13 +333,27 @@ body.touch .combo{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));
 body.touch .combo b{font-size:1.9rem}
 body.touch .combo span{font-size:.7rem}
 /* kỹ năng: lưới nút tròn ở góc phải dưới cho ngón cái */
-body.touch .skills{left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:none;
-  display:grid;grid-template-columns:repeat(4,56px);gap:7px;padding:7px;direction:rtl}
-body.touch .sk{width:56px;height:56px;border-radius:50%;padding:0;grid-template-rows:1fr;place-items:center;direction:ltr}
-body.touch .sk > span,body.touch .sk kbd{display:none}
-body.touch .sk .ic{width:40px;height:40px}
-body.touch .sk svg{width:26px;height:26px}
-body.touch .sk .cd{border-radius:50%}
+body.touch .skills{left:auto;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;
+  display:grid;grid-template-columns:repeat(4,64px);gap:4px;padding:6px 4px 4px}
+body.touch .sk:nth-child(5){grid-column-start:2}
+/* nút tròn + tên kỹ năng bên dưới; nhấn giữ để xem mô tả */
+body.touch .sk{width:64px;height:auto;padding:0 0 1px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-touch-callout:none}
+body.touch .sk kbd{display:none}
+body.touch .sk .ic{width:46px;height:46px;border:1px solid rgba(216,180,104,.5);border-bottom:3px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+body.touch .sk svg{width:24px;height:24px}
+body.touch .sk > span{display:block;font-size:.56rem;line-height:1.1;margin:0;max-width:64px;min-height:2.2em}
+body.touch .sk .cd{inset:0 9px auto 9px;height:46px;border-radius:50%}
+body.touch .sk.ok,body.touch .sk.mid,body.touch .sk.no,body.touch .sk.hint{box-shadow:none;border:0}
+body.touch .sk.ok .ic{box-shadow:0 0 0 2px #3FD27A,0 0 14px rgba(63,210,122,.7)}
+body.touch .sk.mid .ic{box-shadow:0 0 0 2px #F2B33D,0 0 12px rgba(242,179,61,.6)}
+body.touch .sk.no .ic{box-shadow:0 0 0 2px #FF4A4A,0 0 12px rgba(255,74,74,.6)}
+body.touch .sk.hint{animation:none}
+body.touch .sk.hint .ic{animation:glowt .7s infinite alternate}
+@keyframes glowt{from{box-shadow:0 0 0 2px #FFD34D}to{box-shadow:0 0 0 4px #FFD34D,0 0 18px #FFD34D}}
+.sktip{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(170px + env(safe-area-inset-bottom,0px));width:min(300px,62vw);z-index:6;padding:8px 11px;border-radius:5px;
+  background:var(--panel);border:1px solid var(--gold-d);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.74rem;line-height:1.4;color:var(--ink);pointer-events:none}
+.sktip b{display:block;font-family:var(--display);font-size:.86rem;color:var(--gold-hi);margin-bottom:2px}
+.sktip[hidden]{display:none}
 /* bài học: thẻ nhỏ góc trên trái, không che joystick */
 body.touch .lesson{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;left:calc(8px + env(safe-area-inset-left,0px));width:min(300px,44vw);padding:7px 10px 8px 14px}
 body.touch .lesson b{font-size:.78rem}
@@ -362,9 +376,11 @@ body.touch .qsel select{padding:6px 26px 6px 8px;font-size:.74rem}
   body.touch .toast{top:calc(86px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px)}
   body.touch .banner{top:calc(86px + env(safe-area-inset-top,0px))}
   body.touch:not(.in-run) .joy{display:none}
-  body.touch .skills{grid-template-columns:repeat(4,52px);gap:6px}
-  body.touch .sk{width:52px;height:52px}
-  body.touch .rotate-hint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom,0px));margin:0;
+  body.touch .skills{grid-template-columns:repeat(4,60px);gap:3px}
+  body.touch .sk{width:60px}
+  body.touch .sk .ic{width:44px;height:44px}
+  body.touch .sk .cd{height:44px;inset:0 8px auto 8px}
+  body.touch .rotate-hint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(176px + env(safe-area-inset-bottom,0px));margin:0;
     font-size:.68rem;color:var(--ink);background:rgba(14,11,9,.7);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;pointer-events:none}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

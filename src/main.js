@@ -240,7 +240,7 @@ function viewHUD(){
       <div class="bars"><div class="bar hp ${hp/mx<.3?"low":""}" id="hpbar"><i style="width:${Math.round(100*hp/mx)}%"></i></div><small><span id="hptext">${Math.ceil(hp)}/${mx} máu</span><span id="pdeaths">${r?`${r.kills} quái hạ, chết ${r.deaths} lần`:""}</span></small></div></div></section>`}
   if(r){
     h+=`<div class="timer" id="timer"></div><div class="combo" id="combo"></div>`;
-    h+=`<div class="skills" role="toolbar" aria-label="Kỹ năng">${SKILL_ORDER.map(s=>{const k=SKILLS[s];return `<button class="sk" data-act="cast" data-s="${s}" style="--c:${k.c}" aria-label="${esc(k.n)}, phím ${k.key}" title="${esc(k.d)}"><kbd>${k.key}</kbd><i class="ic">${k.svg}</i><span>${esc(k.n)}</span><div class="cd" data-cd></div></button>`}).join("")}<button class="sk" data-act="hint" style="--c:#F2B33D" aria-label="Kính Soi, phím Q" title="Hiện điểm yếu của mục tiêu hiện tại. Dùng xong là hết."><kbd>Q</kbd><i class="ic">${HINT_SVG}</i><span id="hintn">Kính Soi</span></button><button class="sk sk-tgt" data-act="cycle" style="--c:#D8B468" aria-label="Đổi mục tiêu, phím Tab"><kbd>Tab</kbd><i class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#D8B468" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5"/></svg></i><span>Mục tiêu</span></button></div>${TOUCH?'<p class="rotate-hint">Xoay ngang để chơi thoải mái hơn</p>':""}`;
+    h+=`<div class="skills" role="toolbar" aria-label="Kỹ năng">${SKILL_ORDER.map(s=>{const k=SKILLS[s];return `<button class="sk" data-act="cast" data-s="${s}" style="--c:${k.c}" aria-label="${esc(k.n)}, phím ${k.key}" title="${esc(k.d)}"><kbd>${k.key}</kbd><i class="ic">${k.svg}</i><span>${esc(k.n)}</span><div class="cd" data-cd></div></button>`}).join("")}<button class="sk" data-act="hint" style="--c:#F2B33D" aria-label="Kính Soi, phím Q" title="Hiện điểm yếu của mục tiêu hiện tại. Dùng xong là hết."><kbd>Q</kbd><i class="ic">${HINT_SVG}</i><span id="hintn">Kính Soi</span></button><button class="sk sk-tgt" data-act="cycle" style="--c:#D8B468" aria-label="Đổi mục tiêu, phím Tab" title="Chuyển sang quái khác trong tầm đánh."><kbd>Tab</kbd><i class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#D8B468" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5"/></svg></i><span>Mục tiêu</span></button></div>${TOUCH?'<p class="rotate-hint">Xoay ngang để chơi thoải mái hơn</p>':""}`;
     h+=`<div id="lesson"></div><button class="exitbtn" data-act="exit-ask" aria-label="Thoát trận">Thoát<kbd>Esc</kbd></button>`;
   } else if(c){
     const room=roomInfo(),raid=activeRaid(st);let team="";
@@ -360,6 +360,18 @@ if(TOUCH){
   joy.el.addEventListener("pointerdown",e=>{e.preventDefault();joy.id=e.pointerId;joy.el.setPointerCapture(e.pointerId);joy.el.classList.add("on");move(e)});
   joy.el.addEventListener("pointermove",e=>{if(e.pointerId===joy.id)move(e)});
   joy.el.addEventListener("pointerup",end);joy.el.addEventListener("pointercancel",end);
+}
+// Nhấn giữ nút kỹ năng để xem mô tả (máy cảm ứng không có tooltip khi rê chuột); nhấn giữ thì không ra chiêu.
+if(TOUCH){
+  const tip=document.createElement("div");tip.className="sktip";tip.hidden=true;tip.setAttribute("role","status");document.body.appendChild(tip);
+  let lp=null,shown=false,hideT=null;
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest(".sk");if(!b)return;clearTimeout(lp);shown=false;
+    lp=setTimeout(()=>{const k=b.dataset.s&&SKILLS[b.dataset.s];tip.innerHTML=k?`<b>${esc(k.n)}</b>${esc(k.d)}`:`<b>${esc((b.getAttribute("aria-label")||"").split(",")[0])}</b>${esc(b.title||"")}`;
+      clearTimeout(hideT);tip.hidden=false;shown=true},420)},true);
+  const end=()=>{clearTimeout(lp);if(shown){clearTimeout(hideT);hideT=setTimeout(()=>tip.hidden=true,2200)}};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  document.addEventListener("click",e=>{if(shown&&e.target.closest(".sk")){e.stopPropagation();e.preventDefault();shown=false}},true);
+  document.addEventListener("contextmenu",e=>{if(e.target.closest(".sk"))e.preventDefault()},true);
 }
 function syncJoy(){document.body.classList.toggle("in-run",!!S.run);if(!joy.el)return;const show=!!me()&&!createEl.innerHTML&&!S.sheet;joy.el.hidden=!show;if(!show){joy.x=joy.y=joy.m=0;joy.knob.style.transform=""}}
 document.addEventListener("keydown",e=>{
