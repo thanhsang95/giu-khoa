@@ -52,7 +52,7 @@ export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<"
 export const clone=o=>JSON.parse(JSON.stringify(o==null?{}:o));
 export function normChar(v){if(!v||typeof v.name!=="string"||!v.name.trim())return null;const old={context:0,verify:1,guard:2,orchestrate:3};
   let color=v.look&&Number.isInteger(v.look.color)?v.look.color:(old[v.cls]!=null?old[v.cls]:0),hat=v.look&&Number.isInteger(v.look.hat)?v.look.hat:0;
-  color=Math.min(COLORS.length-1,Math.max(0,color));hat=Math.min(HATS.length-1,Math.max(0,hat));return{v:4,name:v.name.slice(0,40),look:{color,hat},createdAt:v.createdAt||Date.now()}}
+  color=Math.min(COLORS.length-1,Math.max(0,color));hat=Math.min(HATS.length-1,Math.max(0,hat));const out={v:4,name:v.name.slice(0,40),look:{color,hat},createdAt:v.createdAt||Date.now()};if(Number.isFinite(v.seen))out.seen=v.seen;return out}
 export const lookKey=c=>c.look.color+"-"+c.look.hat;
 export function statsOf(c){return{maxHp:100,dmg:1,def:0,crit:.1,cd:.55,hintChance:.1}}
 export function scoreOf(s){if(!s)return 0;return Math.max(0,Math.round((s.tdmg||0)+50*(s.kills||0)-100*(s.deaths||0)))}

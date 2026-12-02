@@ -184,6 +184,7 @@ function setupMonsterAnim(o, cfg) {
     const find = re => { const r = new RegExp(re), out = []; o.g.traverse(b => { if (b.isBone && r.test(b.name)) out.push(b); }); return out; };
     o.bones = { head: find(cfg.bones.head), tail: find(cfg.bones.tail || "^$"), spine: find(cfg.bones.spine || "^$") };
   }
+  if (cfg.legs) setupLegs(o, cfg);
   // Vỗ cánh cho model tĩnh: uốn đỉnh lưới theo khoảng cách tới trục thân (cạnh ngang dài nhất là sải cánh).
   if (cfg.flap) {
     o.flap = { ph: { value: 0 }, amp: { value: .4 } };
@@ -210,6 +211,68 @@ function rotWorld(bone, axis, ang) {
   Q2.setFromAxisAngle(axis, ang); Q3.copy(Q1).invert().multiply(Q2).multiply(Q1); bone.quaternion.premultiply(Q3);
 }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* ---------- dáng đi IK cho boss bốn chân ----------
+   Mỗi bàn chân bám một điểm trên mặt đất; khi thân đi quá xa, chân nhấc lên vung theo đường cong và đặt xuống điểm
+   mới phía trước (không cho hai chân cùng đầu hoặc cùng phía nhấc một lúc). IK kiểu CCD xoay các khớp để chạm điểm đặt.
+   Chuỗi xương khai báo trong manifest (legs) vì rig tự động đặt tên sai. */
+let groundAt = () => 0;
+export function setGround(fn) { groundAt = fn; }
+const IV1 = new T.Vector3(), IV2 = new T.Vector3(), IV3 = new T.Vector3(), IAX = new T.Vector3();
+function setupLegs(o, cfg) {
+  const byName = re => { const r = new RegExp(re); let f = null; o.g.traverse(b => { if (!f && b.isBone && r.test(b.name)) f = b; }); return f; };
+  o.g.updateMatrixWorld(true);
+  const inv = new T.Matrix4().copy(o.g.matrixWorld).invert();
+  o.legs = cfg.legs.map(L => {
+    const chain = L.chain.map(byName), eff = byName(L.eff);
+    if (!eff || chain.some(b => !b)) return null;
+    const rest = eff.getWorldPosition(new T.Vector3()).applyMatrix4(inv); // vị trí bàn chân ở tư thế gốc, trong hệ toạ độ của quái
+    return { chain, eff, end: L.end, side: L.side, rest, bind: chain.map(b => b.quaternion.clone()), plant: null, swing: 0, from: new T.Vector3(), to: new T.Vector3() };
+  }).filter(Boolean);
+}
+function ccd(leg, target) {
+  for (let it = 0; it < 8; it++) {
+    for (let i = leg.chain.length - 1; i >= 0; i--) {
+      const j = leg.chain[i], jp = j.getWorldPosition(IV1);
+      const a = leg.eff.getWorldPosition(IV2).sub(jp), b = IV3.copy(target).sub(jp);
+      if (a.lengthSq() < 1e-6 || b.lengthSq() < 1e-6) continue;
+      a.normalize(); b.normalize();
+      const ang = Math.min(.35, Math.acos(Math.max(-1, Math.min(1, a.dot(b))))); if (ang < 1e-3) continue;
+      IAX.crossVectors(a, b).normalize(); rotWorld(j, IAX, ang); j.updateMatrixWorld(true);
+    }
+    if (leg.eff.getWorldPosition(IV1).distanceToSquared(target) < 1e-4) break;
+  }
+}
+function legsIK(o, a, dt, speed, liftFront) {
+  const g = o.g, h = a.height, stride = h * .2, lift = h * .06, dur = Math.max(.28, .5 - speed * .06);
+  g.updateMatrixWorld(true);
+  const fwd = IV1.set(0, 0, 1).applyQuaternion(g.quaternion).multiplyScalar(speed * dur * .9).clone();
+  for (const L of a.legs) {
+    L.chain.forEach((b, i) => b.quaternion.copy(L.bind[i]));
+    L.want = L.rest.clone().applyMatrix4(g.matrixWorld).add(fwd); L.want.y = groundAt(L.want.x, L.want.z) + L.rest.y * (g.scale.y || 1);
+    if (!L.plant) L.plant = L.want.clone();
+  }
+  g.updateMatrixWorld(true);
+  const swinging = a.legs.filter(L => L.swing > 0);
+  const order = a.legs.slice().sort((x, y) => y.plant.distanceToSquared(y.want) - x.plant.distanceToSquared(x.want));
+  for (const L of order) {
+    if (L.swing > 0 || liftFront) continue; // đang chồm: hai chân sau trụ, không bước mới
+    const far = L.plant.distanceTo(L.want), need = far > stride || (speed < .05 && far > stride * .25);
+    const blocked = swinging.some(S => S.end === L.end || S.side === L.side) || swinging.length >= 2;
+    if (need && !blocked) { L.swing = 1e-4; L.from.copy(L.plant); swinging.push(L); }
+  }
+  for (const L of a.legs) {
+    let target;
+    if (liftFront) { L.plant = null; L.swing = 0; continue; } // chồm đứng: điểm xoay sát chân sau, để cả bốn chân theo thân rồi bám đất lại
+    if (L.swing > 0) {
+      L.swing += dt / dur; const s = Math.min(1, L.swing);
+      target = (L.cur || (L.cur = new T.Vector3())).lerpVectors(L.from, L.want, s); target.y += Math.sin(s * Math.PI) * lift;
+      if (L.swing >= 1) { L.swing = 0; L.plant.copy(L.want); a.stomp = (a.stomp || 0) + 1; }
+    } else target = L.plant;
+    ccd(L, target);
+  }
+  return swinging.length;
+}
 
 /* Gọi mỗi frame: speed = tốc độ thật (m/s), turn = tốc độ xoay (rad/s), look = điểm cần nhìn (người chơi). */
 export function animateMonster(o, speed, dt, turn = 0, look = null) {
@@ -262,6 +325,7 @@ export function animateMonster(o, speed, dt, turn = 0, look = null) {
     if (atk) { const tb = (a.attackDur - .4) / a.attackDur; th = u < tb ? -.2 * sm(0, .55, u / tb) : u < tb + .06 ? -.2 + .3 * (u - tb) / .06 : .1 * (1 - sm(tb + .06, 1, u)); }
     if (hit) th -= k * .05;
     b.rotation.x = th; b.position.y += a.pivotZ * Math.sin(th); b.position.z = a.pivotZ - a.pivotZ * Math.cos(th);
+    if (a.legs) { const sw = legsIK(o, a, dt, speed, atk && th < -.02); a.bob = (a.bob || 0) + (sw * .012 * h - (a.bob || 0)) * Math.min(1, dt * 6); b.position.y += a.bob; b.rotation.z = Math.sin(a.ph) * .015 * a.mv; }
     if (a.bones) {
       o.g.updateMatrixWorld(true);
       const side = V1.set(1, 0, 0).applyQuaternion(o.g.quaternion);

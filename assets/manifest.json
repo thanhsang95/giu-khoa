@@ -1,5 +1,5 @@
 {
-  "_huong_dan": "Thả GLB vào assets/characters/<slot>.glb là game tự dùng. height = chiều cao (mét) sau khi tự co giãn (fit \"max\": tính theo cạnh dài nhất, hợp với chim dang cánh); rotY = xoay thêm (radian) nếu model quay lưng; fly = độ cao bay; clips = từ khoá tìm trong tên clip (không phân biệt hoa thường); tint = nhuộm màu giáp người chơi chọn vào các material (\"all\" hoặc danh sách tên). gait = dáng đi: biped | serpent | flyer | quadruped; stride = tốc độ bước tự nhiên (m/s) của clip đi; flap = vỗ cánh bằng shader cho model tĩnh; bones = regex tên xương đầu/đuôi/ngực để chồng chuyển động; attackDur = thời lượng đòn tấn công (s); pivotZ = điểm xoay khi chồm (tỉ lệ chiều cao, âm = phía sau). dropTracks = regex tên track animation cần bỏ (xương bị rig tự động gán sai).",
+  "_huong_dan": "Thả GLB vào assets/characters/<slot>.glb là game tự dùng. height = chiều cao (mét) sau khi tự co giãn (fit \"max\": tính theo cạnh dài nhất, hợp với chim dang cánh); rotY = xoay thêm (radian) nếu model quay lưng; fly = độ cao bay; clips = từ khoá tìm trong tên clip (không phân biệt hoa thường); tint = nhuộm màu giáp người chơi chọn vào các material (\"all\" hoặc danh sách tên). gait = dáng đi: biped | serpent | flyer | quadruped; stride = tốc độ bước tự nhiên (m/s) của clip đi; flap = vỗ cánh bằng shader cho model tĩnh; bones = regex tên xương đầu/đuôi/ngực để chồng chuyển động; attackDur = thời lượng đòn tấn công (s); pivotZ = điểm xoay khi chồm (tỉ lệ chiều cao, âm = phía sau). dropTracks = regex tên track animation cần bỏ (xương bị rig tự động gán sai). legs = chuỗi xương từng chân cho dáng đi IK (end front/hind, side ±1, chain = các khớp từ gốc chân, eff = khớp bàn chân).",
   "guardians": {
     "0": {
       "slot": "guardian_knight",
@@ -221,6 +221,46 @@
       "tail": "^tripoTail_[0-3]$",
       "spine": "^tripoSpine_1$"
     },
-    "dropTracks": "1_Right_Limb"
+    "dropTracks": "Limb",
+    "legs": [
+      {
+        "end": "front",
+        "side": 1,
+        "chain": [
+          "^tripo1_Left_Limb_0$",
+          "^tripo1_Left_Limb_1$"
+        ],
+        "eff": "^tripo1_Left_Limb_2$"
+      },
+      {
+        "end": "front",
+        "side": -1,
+        "chain": [
+          "^tripo0_Left_Limb_1$",
+          "^tripo0_Left_Limb_2$"
+        ],
+        "eff": "^tripo0_Left_Limb_3$"
+      },
+      {
+        "end": "hind",
+        "side": 1,
+        "chain": [
+          "^bone_2$",
+          "^bone_3$",
+          "^bone_4$"
+        ],
+        "eff": "^bone_5$"
+      },
+      {
+        "end": "hind",
+        "side": -1,
+        "chain": [
+          "^tripo1_Right_Limb_1$",
+          "^tripo1_Right_Limb_2$",
+          "^tripo1_Right_Limb_3$"
+        ],
+        "eff": "^tripo1_Right_Limb_4$"
+      }
+    ]
   }
 }

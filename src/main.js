@@ -3,7 +3,7 @@
 import * as T from "three";
 import { COLORS, HATS, hexCss, SKILLS, SKILL_ORDER, MONSTERS, MON_KEYS, BOSS, PRACTICE, RAID, esc, clone, normChar, lookKey, statsOf, scoreOf, accOf } from "./content.js";
 import { buildWorld, H, islandR, hash, PLAZA, PORTAL, ARENA } from "./world.js";
-import { activeMonsterTypes, makeCourier, makeMonster, animateCourier, animateMonster, monsterOneShot, setFlash } from "./actors.js";
+import { setGround, activeMonsterTypes, makeCourier, makeMonster, animateCourier, animateMonster, monsterOneShot, setFlash } from "./actors.js";
 import { manager, loadCharacters } from "./assets.js";
 import { connect, srvNow } from "./net.js";
 import { createVFX } from "./vfx.js";
@@ -38,7 +38,15 @@ function roomInfo(){if(S.mode!=="real")return null;const room=S.real.room;if(!ro
   if(!lobbyMembers(room).length&&now-room.createdAt>60000)return null;return room}
 function writeLobby(){if(!DB||!S.myRoom)return;const id=S.real.meId,doc={raidId:S.myRoom,ready:S.myReady,at:srvNow()};S.real.lobby[id]=doc;S.lastBeat=Date.now();DB.doc("lobby/"+id).set(doc).catch(()=>toast("Chưa cập nhật được phòng, thử lại."))}
 
+// Trên đảo chỉ hiện người đã hoạt động trong ONLINE_MS gần nhất; game đang mở cập nhật "seen" mỗi phút.
+const ONLINE_MS=180000;
+const isOnline=c=>S.mode!=="real"||srvNow()-((c&&c.seen)||0)<ONLINE_MS;
+function heartbeat(){if(S.mode!=="real"||!DB||!S.real.writable||document.visibilityState!=="visible")return;const c=me();if(!c)return;
+  const doc={...c,seen:srvNow()};S.real.chars[S.real.meId]=doc;DB.doc("characters/"+S.real.meId).set(doc).catch(()=>{})}
+setInterval(()=>{heartbeat();syncGear()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){heartbeat();syncGear()}});
 function saveChar(doc){
+  if(S.mode==="real")doc={...doc,seen:srvNow()};
   const st=store();st.chars[st.meId]=doc;refreshUI();syncGear();
   if(S.mode==="demo"||!DB){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(doc))}catch(_){}return}
   const id=st.meId;
@@ -71,6 +79,7 @@ let W;
 try{[W]=await Promise.all([buildWorld({scene,quality:QUALITY}),loadCharacters()])}
 catch(e){console.error(e);document.body.innerHTML='<div class="fatal"><p>Không tải được dữ liệu 3D của đảo. Kiểm tra kết nối mạng rồi tải lại trang.</p></div>';throw e}
 const GROUND=W.ground,colliders=W.colliders,keyEmblem=W.keyEmblem;
+setGround(H);
 /* ---------- labels, damage numbers, fx ---------- */
 const labelsEl=document.getElementById("labels");
 function makeLabel(cls){const d=document.createElement("div");d.className="lbl "+(cls||"");labelsEl.appendChild(d);return d}
@@ -109,7 +118,7 @@ function syncGear(){
   if(c){if(!player||playerLook!==lookKey(c)){if(player){scene.remove(player.g);player.lbl.remove()}player=makeCourier(COLORS[c.look.color].hex,c.look.hat);playerLook=lookKey(c);scene.add(player.g);player.lbl=makeLabel("me")}
     player.g.visible=true;player.lbl.className="lbl me";player.lbl.innerHTML=esc(c.name)+"<small>bạn</small>";player.lbl.hidden=false}
   else if(player){player.g.visible=false;player.lbl.hidden=true}
-  const ids=Object.keys(st.chars).filter(id=>id!==st.meId).sort();
+  const ids=Object.keys(st.chars).filter(id=>id!==st.meId&&isOnline(st.chars[id])).sort();
   for(const id of Object.keys(mates))if(!ids.includes(id)||mates[id].look!==lookKey(st.chars[id])){scene.remove(mates[id].c.g);mates[id].lbl.remove();delete mates[id]}
   ids.forEach((id,i)=>{const c=st.chars[id];let m=mates[id];
     if(!m){const cr=makeCourier(COLORS[c.look.color].hex,c.look.hat);scene.add(cr.g);m=mates[id]={c:cr,look:lookKey(c),lbl:makeLabel(),seed:hash(i,99),wander:rnd()*10,home:new T.Vector3(),lastDmg:0,fx:0}}
@@ -479,13 +488,15 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{loadingEl.classList.add("do
 if(new URLSearchParams(location.search).has("debug"))window.__gk={db:()=>DB,player:()=>player,S,P,cam,act,startRun,W,camera,scene,renderer,T,me,spawnMonster,spawnBoss,keys};
 function goSolo(){S.real.available=false;S.mode="demo";try{const v=normChar(JSON.parse(localStorage.getItem(LOCAL_KEY)||"null"));if(v)S.demo.chars[S.demo.meId]=v}catch(_){}refresh()}
 (async function boot(){
+  // ?offline: chạy solo, không ghi gì lên máy chủ (dùng khi test)
+  if(new URLSearchParams(location.search).has("offline")){goSolo();return}
   let net=null;try{net=await connect()}catch(e){console.warn("Không kết nối được máy chủ:",e)}
   if(!net){goSolo();return}
   const {db,user}=net,id=await user.id();
   DB=db;S.real.available=true;S.real.meId=id;
   const timer=setTimeout(()=>{S.real.stale=true;S.real.ready=true;if(S.mode==="real")refresh()},10000);
   db.collection("characters").onSnapshot(snap=>{const chars={};snap.docs.forEach(d=>{if(d.exists){const v=normChar(d.data());if(v)chars[d.id]=v}});
-    S.real.chars=chars;S.real.ready=true;if(!snap.metadata.fromCache){clearTimeout(timer);S.real.stale=false}if(S.mode==="real"){if(S.run){syncGear()}else refresh()}},
+    const first=!S.real.ready;S.real.chars=chars;S.real.ready=true;if(first)setTimeout(heartbeat,500);if(!snap.metadata.fromCache){clearTimeout(timer);S.real.stale=false}if(S.mode==="real"){if(S.run){syncGear()}else refresh()}},
     err=>{clearTimeout(timer);S.real.ready=true;if(err&&err.code==="permission-denied")S.real.writable=false;else S.real.stale=true;if(S.mode==="real")refresh()});
   db.doc("raid/current").onSnapshot(snap=>{const v=snap.exists?snap.data():null;
     if(v&&typeof v.id==="string"){const state=v.state==="lobby"?"lobby":"live";

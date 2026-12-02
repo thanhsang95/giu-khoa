@@ -14,7 +14,8 @@ service cloud.firestore {
       allow read: if authed();
       allow delete: if own(uid);
       allow create, update: if own(uid)
-        && d().keys().hasOnly(['v', 'name', 'look', 'createdAt'])
+        && d().keys().hasOnly(['v', 'name', 'look', 'createdAt', 'seen'])
+        && (!('seen' in d()) || num(d().seen))
         && shortStr(d().name, 40) && d().name.size() > 0
         && d().look is map && d().look.keys().hasOnly(['color', 'hat'])
         && d().look.color is int && d().look.color >= 0 && d().look.color < 8
