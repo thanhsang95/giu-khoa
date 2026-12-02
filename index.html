@@ -296,6 +296,77 @@ kbd{font-family:var(--body);font-weight:600;font-size:.68rem;line-height:1;displ
 .loading .lb i{display:block;height:100%;width:0;background:linear-gradient(180deg,#F6D98A,#C9963E);box-shadow:0 0 10px rgba(242,207,122,.6);transition:width .2s ease}
 .loading span{font-size:.88rem;color:var(--muted)}
 
+/* ---------- máy cảm ứng (điện thoại, máy tính bảng): joystick + bố cục gọn ---------- */
+.joy{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;z-index:5;touch-action:none;
+  background:radial-gradient(circle,rgba(20,16,12,.25) 0 55%,rgba(20,16,12,.55) 70%,rgba(216,180,104,.18) 71% 72%,rgba(20,16,12,.4) 73%);border:1px solid rgba(216,180,104,.45);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.joy[hidden]{display:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 40% 35%,#6A5A44,#2A2219 70%);border:2px solid var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,236,190,.25)}
+.joy.on{border-color:var(--gold)}
+.rotate-hint{display:none}
+.sk-tgt{display:none}
+body.touch .sk-tgt{display:grid}
+body.touch .help{display:none}
+body.touch .lbl{font-size:.64rem;padding:2px 7px}
+body.touch .lbl.mon.tgt{font-size:.72rem}
+body.touch .lbl.mon small{font-size:.6rem}
+body.touch .dmg{font-size:.95rem}
+/* thẻ nhân vật gọn: tên + máu */
+body.touch .pcard{width:200px;padding:6px 9px;gap:2px 8px;grid-template-columns:34px 1fr;left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px))}
+body.touch .pcard .lv{width:34px;height:34px}
+body.touch .pcard .lv small{display:none}
+body.touch .pcard .lv b{font-size:.95rem}
+body.touch .pcard h2{font-size:.9rem}
+body.touch .pcard .cls{display:none}
+body.touch .pcard .bars{margin-top:3px;gap:2px}
+body.touch .pcard .bars small{font-size:.62rem}
+body.touch .exitbtn{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));padding:5px 10px;font-size:.78rem}
+body.touch .exitbtn kbd{display:none}
+/* đồng hồ + thanh boss ở mép trên */
+body.touch .timer{top:calc(6px + env(safe-area-inset-top,0px));width:min(56vw,440px)}
+body.touch .timer > b{font-size:1.05rem;min-width:64px;padding:4px 10px}
+body.touch .timer > span{font-size:.66rem;margin-top:3px;padding:2px 8px}
+body.touch .bossbar{margin-top:4px;padding:4px 8px}
+body.touch .bossbar .t{font-size:.66rem}
+body.touch .bossbar .bar{height:8px}
+body.touch .combo{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+body.touch .combo b{font-size:1.9rem}
+body.touch .combo span{font-size:.7rem}
+/* kỹ năng: lưới nút tròn ở góc phải dưới cho ngón cái */
+body.touch .skills{left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:none;
+  display:grid;grid-template-columns:repeat(4,56px);gap:7px;padding:7px;direction:rtl}
+body.touch .sk{width:56px;height:56px;border-radius:50%;padding:0;grid-template-rows:1fr;place-items:center;direction:ltr}
+body.touch .sk > span,body.touch .sk kbd{display:none}
+body.touch .sk .ic{width:40px;height:40px}
+body.touch .sk svg{width:26px;height:26px}
+body.touch .sk .cd{border-radius:50%}
+/* bài học: thẻ nhỏ góc trên trái, không che joystick */
+body.touch .lesson{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;left:calc(8px + env(safe-area-inset-left,0px));width:min(300px,44vw);padding:7px 10px 8px 14px}
+body.touch .lesson b{font-size:.78rem}
+body.touch .lesson p{font-size:.72rem;line-height:1.35}
+body.touch .lesson .tag{font-size:.6rem}
+/* thông báo */
+body.touch .toast{top:calc(58px + env(safe-area-inset-top,0px));font-size:.74rem;padding:6px 12px;max-width:min(70vw,520px)}
+body.touch .banner{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;font-size:.68rem;padding:4px 10px;max-width:min(46vw,420px)}
+/* sảnh: bảng chọn chế độ gọn, cuộn được */
+body.touch .side{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));width:228px;padding:10px 12px;gap:6px;max-height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
+body.touch .side h3{font-size:.86rem}
+body.touch .side p{font-size:.72rem}
+body.touch .side .btn{padding:7px 10px;font-size:.8rem}
+body.touch .qsel select{padding:6px 26px 6px 8px;font-size:.74rem}
+@media (orientation: portrait){
+  body.touch .side{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;max-height:40vh}
+  body.touch .banner{bottom:auto;max-width:calc(100vw - 16px)}
+  body.touch .lesson{width:calc(100vw - 16px);top:calc(170px + env(safe-area-inset-top,0px))}
+  body.touch .timer{top:calc(84px + env(safe-area-inset-top,0px));width:calc(100vw - 16px)}
+  body.touch .toast{top:calc(86px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px)}
+  body.touch .banner{top:calc(86px + env(safe-area-inset-top,0px))}
+  body.touch:not(.in-run) .joy{display:none}
+  body.touch .skills{grid-template-columns:repeat(4,52px);gap:6px}
+  body.touch .sk{width:52px;height:52px}
+  body.touch .rotate-hint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom,0px));margin:0;
+    font-size:.68rem;color:var(--ink);background:rgba(14,11,9,.7);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;pointer-events:none}
+}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>

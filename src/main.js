@@ -240,7 +240,7 @@ function viewHUD(){
       <div class="bars"><div class="bar hp ${hp/mx<.3?"low":""}" id="hpbar"><i style="width:${Math.round(100*hp/mx)}%"></i></div><small><span id="hptext">${Math.ceil(hp)}/${mx} máu</span><span id="pdeaths">${r?`${r.kills} quái hạ, chết ${r.deaths} lần`:""}</span></small></div></div></section>`}
   if(r){
     h+=`<div class="timer" id="timer"></div><div class="combo" id="combo"></div>`;
-    h+=`<div class="skills" role="toolbar" aria-label="Kỹ năng">${SKILL_ORDER.map(s=>{const k=SKILLS[s];return `<button class="sk" data-act="cast" data-s="${s}" style="--c:${k.c}" aria-label="${esc(k.n)}, phím ${k.key}" title="${esc(k.d)}"><kbd>${k.key}</kbd><i class="ic">${k.svg}</i><span>${esc(k.n)}</span><div class="cd" data-cd></div></button>`}).join("")}<button class="sk" data-act="hint" style="--c:#F2B33D" aria-label="Kính Soi, phím Q" title="Hiện điểm yếu của mục tiêu hiện tại. Dùng xong là hết."><kbd>Q</kbd><i class="ic">${HINT_SVG}</i><span id="hintn">Kính Soi</span></button></div>`;
+    h+=`<div class="skills" role="toolbar" aria-label="Kỹ năng">${SKILL_ORDER.map(s=>{const k=SKILLS[s];return `<button class="sk" data-act="cast" data-s="${s}" style="--c:${k.c}" aria-label="${esc(k.n)}, phím ${k.key}" title="${esc(k.d)}"><kbd>${k.key}</kbd><i class="ic">${k.svg}</i><span>${esc(k.n)}</span><div class="cd" data-cd></div></button>`}).join("")}<button class="sk" data-act="hint" style="--c:#F2B33D" aria-label="Kính Soi, phím Q" title="Hiện điểm yếu của mục tiêu hiện tại. Dùng xong là hết."><kbd>Q</kbd><i class="ic">${HINT_SVG}</i><span id="hintn">Kính Soi</span></button><button class="sk sk-tgt" data-act="cycle" style="--c:#D8B468" aria-label="Đổi mục tiêu, phím Tab"><kbd>Tab</kbd><i class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#D8B468" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5"/></svg></i><span>Mục tiêu</span></button></div>${TOUCH?'<p class="rotate-hint">Xoay ngang để chơi thoải mái hơn</p>':""}`;
     h+=`<div id="lesson"></div><button class="exitbtn" data-act="exit-ask" aria-label="Thoát trận">Thoát<kbd>Esc</kbd></button>`;
   } else if(c){
     const room=roomInfo(),raid=activeRaid(st);let team="";
@@ -313,7 +313,7 @@ function viewCreate(){
     <div class="acts"><button class="btn" data-act="create">${cur?"Lưu ngoại hình":"Nhận khiên và vào trận"}</button>
       ${cur?`<button class="btn ghost" data-act="cancel-look">Huỷ</button>`:""}</div></form></div>`;
 }
-function refreshUI(){viewHUD();viewSheet();viewCreate()}
+function refreshUI(){viewHUD();viewSheet();viewCreate();syncJoy()}
 function refresh(){syncGear();refreshUI()}
 
 /* =========================================================
@@ -332,6 +332,7 @@ function act(name,el,ev){
   if(name==="cancel-look"){S.editLook=false;S.draftName="";S.draftColor=null;S.draftHat=null;viewCreate();return}
   if(name==="cast"){cast(el.dataset.s);return}
   if(name==="hint"){useHint();return}
+  if(name==="cycle"){cycleTarget();return}
   if(name==="solo"){startRun("practice");return}
   if(name==="exit-ask"){if(S.run&&!S.run.finished){S.sheet={type:"exit"};viewSheet()}return}
   if(name==="exit"){const r=S.run;if(!r)return;if(r.kind==="raid"){saveScore(true);S.doneRaids.add(r.raidId)}r.finished=true;endRunCleanup();P.pos.copy(PLAZA).add(new T.Vector3(0,0,-1));P.target=null;S.sheet=null;refreshUI();toast("Đã thoát trận.");return}
@@ -346,6 +347,21 @@ function act(name,el,ev){
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el)act(el.dataset.act,el,e)});
 document.addEventListener("change",e=>{if(e.target.id==="quality-sel"&&Q_LEVELS.includes(e.target.value)){localStorage.setItem("giu-khoa-quality",e.target.value);localStorage.removeItem("giu-khoa-quality-auto");location.reload();return}if(e.target.name==="col"||e.target.name==="hat"){viewCreate();const el=document.getElementById(e.target.id);if(el)el.focus()}});
 const keys={};
+const TOUCH=matchMedia("(pointer: coarse)").matches||new URLSearchParams(location.search).has("touch");
+document.body.classList.toggle("touch",TOUCH);
+// Joystick ảo: đẩy nhẹ thì đi, đẩy hết thì chạy; hướng tính theo camera như WASD.
+const joy={x:0,y:0,m:0,el:null,knob:null,id:null};
+if(TOUCH){
+  joy.el=document.createElement("div");joy.el.className="joy";joy.el.hidden=true;joy.el.setAttribute("aria-hidden","true");
+  joy.el.innerHTML='<div class="knob"></div>';document.body.appendChild(joy.el);joy.knob=joy.el.firstChild;
+  const move=e=>{const r=joy.el.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+    joy.x=dx/R;joy.y=dy/R;joy.m=Math.min(1,d/R);joy.knob.style.transform=`translate(${dx}px,${dy}px)`};
+  const end=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=joy.m=0;joy.knob.style.transform="";joy.el.classList.remove("on")};
+  joy.el.addEventListener("pointerdown",e=>{e.preventDefault();joy.id=e.pointerId;joy.el.setPointerCapture(e.pointerId);joy.el.classList.add("on");move(e)});
+  joy.el.addEventListener("pointermove",e=>{if(e.pointerId===joy.id)move(e)});
+  joy.el.addEventListener("pointerup",end);joy.el.addEventListener("pointercancel",end);
+}
+function syncJoy(){document.body.classList.toggle("in-run",!!S.run);if(!joy.el)return;const show=!!me()&&!createEl.innerHTML&&!S.sheet;joy.el.hidden=!show;if(!show){joy.x=joy.y=joy.m=0;joy.knob.style.transform=""}}
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
   if(e.key==="Escape"&&S.sheet){S.sheet=null;viewSheet();return}
@@ -379,6 +395,7 @@ function collide(p){for(const c of colliders){const dx=p.x-c.x,dz=p.z-c.z,d=Math
 let lastHud=0,storm=0;const camRay=new T.Raycaster(),tmpV2=new T.Vector3();
 function tick(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,c=me(),r=S.run,now=srvNow(),st=store();
+  if(TOUCH)syncJoy();
   // auto-join raid
   if(!r&&c&&!S.sheet){const raid=activeRaid(st);if(raid&&S.myRoom===raid.id&&S.autoAsked!==raid.id){S.autoAsked=raid.id;startRun("raid",raid)}}
   // player movement
@@ -386,9 +403,10 @@ function tick(){
   if(c&&player){
     if(P.down>0){P.down-=dt;if(P.down<=0&&r){P.hp=r.stats.maxHp;P.pos.set(ARENA.x,0,ARENA.z+10)}}
     else if(!S.sheet){fwd.set(-Math.sin(cam.yaw),0,-Math.cos(cam.yaw));right.set(-fwd.z,0,fwd.x);mv.set(0,0,0);
+      if(joy.m>.12){mv.addScaledVector(fwd,-joy.y).addScaledVector(right,joy.x)}
       if(keys.KeyW||keys.ArrowUp)mv.add(fwd);if(keys.KeyS||keys.ArrowDown)mv.sub(fwd);if(keys.KeyD||keys.ArrowRight)mv.add(right);if(keys.KeyA||keys.ArrowLeft)mv.sub(right);
       if(mv.lengthSq()>0)P.target=null;else if(P.target){mv.set(P.target.x-P.pos.x,0,P.target.z-P.pos.z);if(mv.length()<.3){mv.set(0,0,0);P.target=null}}
-      if(mv.lengthSq()>0){mv.normalize();speed=(keys.ShiftLeft||keys.ShiftRight)?6:4;P.pos.addScaledVector(mv,speed*dt);collide(P.pos);if(!(player.cast>0)){const ty=Math.atan2(mv.x,mv.z);let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*Math.min(1,dt*12)}}}
+      if(mv.lengthSq()>0){mv.normalize();speed=joy.m>.12?(joy.m>.9?6:Math.max(1.4,4*joy.m)):(keys.ShiftLeft||keys.ShiftRight)?6:4;P.pos.addScaledVector(mv,speed*dt);collide(P.pos);if(!(player.cast>0)){const ty=Math.atan2(mv.x,mv.z);let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*Math.min(1,dt*12)}}}
     P.pos.y=H(P.pos.x,P.pos.z);player.g.position.copy(P.pos);player.g.rotation.y=P.yaw;player.g.rotation.z=P.down>0&&!(player.mixer&&player.actions.death)?1.3:0;animateCourier(player,speed,dt,P.down>0);
     if(player.charm){const a=t*2;player.charm.position.set(Math.cos(a)*.75,1.7+Math.sin(t*3)*.1,Math.sin(a)*.75);player.charm.rotation.y=t*3}
   }
